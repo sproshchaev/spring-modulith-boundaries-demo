@@ -1,0 +1,42 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  boundaries:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Check clean archive
+        run: |
+          work=$(mktemp -d)
+          git archive HEAD | tar -x -C "$work"
+          cd "$work"
+          mvn -version
+          ./run.sh
+          cat target/violations.txt
+
+          sed '2s/allow/deny/' expected.txt > expected-altered.txt
+          mv expected-altered.txt expected.txt
+          log="$RUNNER_TEMP/negative-matrix.log"
+          if ./run.sh > "$log" 2>&1; then
+            cat "$log"
+            exit 1
+          else
+            result=$?
+          fi
+          if [ "$result" -ne 1 ] || ! grep -Fq 'Observed access matrix differs from expected.txt' "$log"; then
+            cat "$log"
+            exit 1
+          fi
+          printf 'Negative control rejected altered expected.txt (exit %s)\n' "$result"

@@ -1,0 +1,4 @@
+policy | stock | admin | base | internal
+catalog :: stock | allow | deny | deny | deny
+catalog :: * | allow | allow | deny | deny
+catalog :: ** | allow | allow | allow | deny
