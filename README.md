@@ -40,7 +40,7 @@ Spring Modulith проверяет одни и те же четыре завис
 ## 3. Требования
 
 - JDK 25.
-- Maven 3.9.
+- Maven 3.9 или новее.
 - Доступ к Maven Central при первой загрузке зависимостей.
 - Spring Boot 4.2.0 и Spring Modulith 2.2.0 закреплены в `pom.xml`.
 
